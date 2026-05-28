@@ -11,8 +11,8 @@
     <script type="importmap">
         {
             "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
             }
         }
     </script>
@@ -41,6 +41,8 @@
         </div>
 
         <div class="menu-buttons">
+            <!-- NUEVO: Botón de Login con Facebook -->
+            <button id="fb-login-btn" onclick="window.loginFacebook()" style="background: #1877F2; color: white;">🔵 LOGIN FB</button>
             <button onclick="window.showScreen('game-screen')">PLAY</button>
             <button onclick="window.showScreen('avatar-screen')">AVATAR</button>
             <button onclick="window.showScreen('scores-screen')">RANKINGS</button>
@@ -117,10 +119,13 @@
     <!-- SCORES -->
     <section id="scores-screen" class="screen hidden">
         <h2>TABLA DE RANKINGS</h2>
-        <ul class="scores-list">
-            <li><span>1. BEKQUEEN</span> <span>99999</span></li>
-            <li><span>2. DIVAD2003</span> <span>85000</span></li>
-            <li><span>3. CASSIE</span> <span>42000</span></li>
+        
+        <div class="ranking-filters" style="margin-bottom: 15px; display: flex; justify-content: center; gap: 10px;">
+            <button onclick="window.loadRankings('SUPERVIVENCIA')" style="font-size: 0.6rem; padding: 10px; background: #FF4500;">SUPERVIVENCIA</button>
+            <button onclick="window.loadRankings('FIEBRE DE PUNTOS')" style="font-size: 0.6rem; padding: 10px; background: #FFD700; color: #000;">MONEDAS</button>
+        </div>
+
+        <ul class="scores-list" style="padding: 0;">
         </ul>
         <button class="btn-back" onclick="window.showScreen('menu-screen')">VOLVER</button>
     </section>
@@ -130,6 +135,9 @@
         <div id="threejs-container"></div>
         
         <div class="hud-top">
+            <!-- Indicador de modo de juego -->
+            <div id="hud-mode-display" style="color: #FFD700; font-size: 0.8rem; margin-bottom: 10px; text-shadow: 2px 2px 0 #000; text-align: center; width: 100%;">MODO: SUPERVIVENCIA</div>
+            
             <div class="score">SCORE: <span id="score-display">0</span></div>
             <div class="score" style="font-size:0.5rem; opacity:0.7;">👥 <span id="players-count">1</span></div>
             <div id="health-container" style="display:none; margin-top: 10px; width: 250px; height: 20px; background: rgba(0,0,0,0.5); border: 3px solid white; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,255,255,0.3);">
@@ -152,6 +160,13 @@
     <section id="win-screen" class="screen hidden overlay">
         <h2 class="win-title">¡GANASTE!</h2>
         <p class="win-sub">MONEDAS RECOLECTADAS: <span id="win-coins">20</span>/20</p>
+        
+        <!-- Requisito Rúbrica: Redes Sociales -->
+        <div class="social-share" style="margin-bottom: 15px; display: flex; gap: 10px; justify-content: center;">
+            <button onclick="window.open('https://twitter.com/intent/tweet?text=¡Acabo de ganar una partida en PIXEL FRENZY! 🏆 ¿Crees que puedas vencerme? 👾', '_blank')" style="background: #1DA1F2; color: white; padding: 10px; font-size: 0.6rem; border: 2px solid white;">🐦 Compartir en X</button>
+            <button onclick="window.open('https://www.facebook.com/sharer/sharer.php?u=https://tu-juego-url.com', '_blank')" style="background: #1877F2; color: white; padding: 10px; font-size: 0.6rem; border: 2px solid white;">📘 Compartir en FB</button>
+        </div>
+
         <button onclick="window.returnToMenu()">MENÚ PRINCIPAL</button>
     </section>
 
@@ -159,6 +174,13 @@
     <section id="gameover-screen" class="screen hidden overlay">
         <h2 class="gameover-title">GAME<br><span class="gameover-highlight">OVER</span></h2>
         <p class="gameover-sub">DISTANCIA: <span id="gameover-score">0</span> filas</p>
+        
+        <!-- Requisito Rúbrica: Redes Sociales -->
+        <div class="social-share" style="margin-bottom: 15px; display: flex; gap: 10px; justify-content: center;">
+            <button onclick="window.open('https://twitter.com/intent/tweet?text=¡Sobreviví un montón en PIXEL FRENZY! 🚀 Te reto a superar mi puntuación. 👾', '_blank')" style="background: #1DA1F2; color: white; padding: 10px; font-size: 0.6rem; border: 2px solid white;">🐦 Compartir en X</button>
+            <button onclick="window.open('https://www.facebook.com/sharer/sharer.php?u=https://tu-juego-url.com', '_blank')" style="background: #1877F2; color: white; padding: 10px; font-size: 0.6rem; border: 2px solid white;">📘 Compartir en FB</button>
+        </div>
+
         <button onclick="window.returnToMenu()">MENÚ PRINCIPAL</button>
     </section>
 

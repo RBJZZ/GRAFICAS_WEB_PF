@@ -2,8 +2,6 @@ import * as THREE from 'three';
 import { assetManager } from './AssetManager.js';
 import { poolManager } from './ObjectPool.js';
 
-// Generador de números aleatorios determinista
-// Esto asegura que todos los jugadores vean el mismo mapa
 let globalSeed = 12345;
 function seededRandom() {
     globalSeed = (globalSeed * 9301 + 49297) % 233280;
@@ -16,14 +14,11 @@ export class WorldGenerator {
         this.activeRows = new Map();
         this.worldLayout = new Map();
         this.worldDirections = new Map();
-        
-        // State arrays
         this.obstacleList = [];
         this.activeCars = [];
         this.activeLogs = [];
         this.activeCoins = [];
         
-        // Shared Materials and Geometries for procedural tiles
         this.sharedGeometries = {
             tile: new THREE.BoxGeometry(2, 1, 2),
             mark: new THREE.BoxGeometry(0.25, 0.02, 1.2),
@@ -52,8 +47,6 @@ export class WorldGenerator {
     precomputeWorldLayout(currentStage) {
         this.worldLayout.clear();
         this.worldDirections.clear();
-        
-        // Semilla basada en el nivel para que siempre sea igual la pista básica
         globalSeed = currentStage.length * 1000;
 
         if (currentStage === 'NEON CITY') {
@@ -108,8 +101,6 @@ export class WorldGenerator {
 
     async generateRow(z, currentStage, currentMode, currentDifficulty) {
         if (this.activeRows.has(z)) return;
-        
-        // Forzamos la semilla basada en la coordenada Z para que ambos jugadores generen lo mismo
         globalSeed = Math.abs(z * 123456) + 1;
 
         const rowGroup = new THREE.Group();
@@ -134,7 +125,6 @@ export class WorldGenerator {
             else { tileY = -0.5 + seededRandom() * 0.1; matList = this.sharedMaterials.snow; }
         }
 
-        // Tiles
         for (let x = -40; x <= 40; x += 2) {
             const mat = matList[Math.floor(seededRandom() * matList.length)];
             const tile = new THREE.Mesh(this.sharedGeometries.tile, mat);
@@ -143,7 +133,6 @@ export class WorldGenerator {
             rowGroup.add(tile);
         }
 
-        // Marcas Viales
         if (currentStage === 'NEON CITY' && type === 'road') {
             for (let x = -32; x <= 32; x += 8) {
                 const mark = new THREE.Mesh(this.sharedGeometries.mark, this.sharedMaterials.mark);
@@ -152,7 +141,6 @@ export class WorldGenerator {
             }
         }
 
-        // Procedural borders
         if (currentStage === 'NEON CITY') {
             const bColors = [0x1a2a3a, 0x2c3e50, 0x1c2833, 0x212f3d, 0x0d1b2a];
             [-42, 42].forEach(bx => {
@@ -191,7 +179,6 @@ export class WorldGenerator {
 
         if (this.scene) this.scene.add(rowGroup);
 
-        // Pooled Cars
         if (currentStage === 'NEON CITY' && type === 'road') {
             const direction = this.worldDirections.get(z) ?? (seededRandom() > 0.5 ? 1 : -1);
             const isHardcore = currentDifficulty === 'HARDCORE';
@@ -200,7 +187,12 @@ export class WorldGenerator {
             const gap = 100 / numCars;
             
             for (let i = 0; i < numCars; i++) {
-                const poolKey = assetManager.getRandomModelPoolKey('CARS');
+                let poolKey = null;
+                const models = assetManager.loadedModels['CARS'];
+                if (models && models.length > 0) {
+                    poolKey = models[Math.floor(seededRandom() * models.length)].poolKey;
+                }
+
                 let car;
                 if (poolKey) {
                     car = poolManager.get(poolKey);
@@ -267,36 +259,45 @@ export class WorldGenerator {
             this.placeObstacles(rowGroup, rowData, 'GLACIAR', z, currentDifficulty === 'HARDCORE' ? 8 : 4);
         }
 
-        // Ítems de Sabotaje (Aparecen en todos los modos)
+        // ÍTEMS: AHORA EMITEN LUZ PROPIA AL SUELO (Iluminación Focal Dinámica)
         if (type !== 'road' && type !== 'water' && type !== 'snowball' && Math.abs(z) > 10) {
             const randomSabotage = seededRandom();
-            
-            // 15% de probabilidad total de que aparezca un sabotaje
             if (randomSabotage > 0.95) { 
-                const freeze = new THREE.Mesh(new THREE.OctahedronGeometry(0.4), new THREE.MeshStandardMaterial({ color: 0x00FFFF, emissive: 0x008888 }));
+                const freeze = new THREE.Mesh(new THREE.OctahedronGeometry(0.4), new THREE.MeshStandardMaterial({ color: 0x00FFFF, emissive: 0x00FFFF, emissiveIntensity: 1 }));
                 freeze.position.set((seededRandom() - 0.5) * 40, 1.5, z);
+                // LUZ CYAN
+                const light = new THREE.PointLight(0x00FFFF, 1, 3);
+                freeze.add(light);
                 rowGroup.add(freeze);
                 this.activeCoins.push({ mesh: freeze, z, collected: false, type: 'freeze' });
             } else if (randomSabotage > 0.90) { 
-                const reverse = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: 0xFF00FF, emissive: 0x880088 }));
+                const reverse = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: 0xFF00FF, emissive: 0xFF00FF, emissiveIntensity: 1 }));
                 reverse.position.set((seededRandom() - 0.5) * 40, 1.5, z);
+                // LUZ MAGENTA
+                const light = new THREE.PointLight(0xFF00FF, 1, 3);
+                reverse.add(light);
                 rowGroup.add(reverse);
                 this.activeCoins.push({ mesh: reverse, z, collected: false, type: 'reverse' });
             } else if (randomSabotage > 0.85) { 
-                const blind = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 8, 16), new THREE.MeshStandardMaterial({ color: 0x39FF14, emissive: 0x118800 }));
+                const blind = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 8, 16), new THREE.MeshStandardMaterial({ color: 0x39FF14, emissive: 0x39FF14, emissiveIntensity: 1 }));
                 blind.position.set((seededRandom() - 0.5) * 40, 1.5, z);
                 blind.rotation.x = Math.PI / 2;
+                // LUZ VERDE
+                const light = new THREE.PointLight(0x39FF14, 1, 3);
+                blind.add(light);
                 rowGroup.add(blind);
                 this.activeCoins.push({ mesh: blind, z, collected: false, type: 'blind' });
             }
         }
 
-        // Monedas (Aparecen SOLO en Fiebre de Puntos)
         if (currentMode === 'FIEBRE DE PUNTOS' && type !== 'road' && type !== 'water' && type !== 'snowball' && Math.abs(z) > 10) {
             if (seededRandom() > 0.55) { 
                 const coin = new THREE.Mesh(this.sharedGeometries.coin, this.sharedMaterials.coin);
                 coin.position.set((seededRandom() - 0.5) * 60, 1.5, z);
                 coin.rotation.x = Math.PI / 2;
+                // LUZ DORADA
+                const light = new THREE.PointLight(0xFFD700, 1, 4);
+                coin.add(light);
                 rowGroup.add(coin);
                 this.activeCoins.push({ mesh: coin, z, collected: false, type: 'coin' });
             }
@@ -305,12 +306,10 @@ export class WorldGenerator {
 
     placeObstacles(rowGroup, rowData, category, z, maxCount) {
         const numObs = Math.floor(seededRandom() * maxCount) + 1;
-        
         const totalSlots = 10;
         const slotSize = 80 / totalSlots;
         const availableSlots = Array.from({length: totalSlots}, (_, i) => i);
         
-        // Barajar ranuras con nuestra semilla
         for (let i = availableSlots.length - 1; i > 0; i--) {
             const j = Math.floor(seededRandom() * (i + 1));
             [availableSlots[i], availableSlots[j]] = [availableSlots[j], availableSlots[i]];
@@ -320,7 +319,12 @@ export class WorldGenerator {
 
         for (let i = 0; i < actualNumObs; i++) {
             let obs;
-            const poolKey = assetManager.getRandomModelPoolKey(category);
+            let poolKey = null;
+            const models = assetManager.loadedModels[category];
+            if (models && models.length > 0) {
+                poolKey = models[Math.floor(seededRandom() * models.length)].poolKey;
+            }
+
             if (poolKey) {
                 obs = poolManager.get(poolKey);
                 const randomFactor = 0.8 + seededRandom() * 0.4;
@@ -339,7 +343,6 @@ export class WorldGenerator {
             
             obs.position.x = baseX + jitter;
             obs.position.z = z;
-            
             rowGroup.add(obs);
             obs.updateWorldMatrix(true, true);
             
@@ -391,7 +394,6 @@ export class WorldGenerator {
 
     updateTerrain(playerZ, currentStage, currentMode, currentDifficulty) {
         const snap = Math.round(playerZ / 2) * 2;
-
         for (let i = -55; i <= 12; i++) {
             const z = snap + i * 2;
             if (!this.activeRows.has(z)) this.generateRow(z, currentStage, currentMode, currentDifficulty);
