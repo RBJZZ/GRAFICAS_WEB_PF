@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIXEL FRENZY - Main Menu</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👾</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+</head>
+<body>
+
+    <!-- MENÚ PRINCIPAL -->
+    <section id="menu-screen" class="screen active">
+        <h1 class="game-title">PIXEL <br> <span class="highlight">FRENZY</span></h1>
+
+        <div class="arcade-selector" style="margin-bottom: 6px; width: 250px; background: rgba(0,0,0,0.8);">
+            <button class="arrow-btn" onclick="window.changeStage(-1)">◀</button>
+            <span id="stage-display" class="selector-text">NEON CITY</span>
+            <button class="arrow-btn" onclick="window.changeStage(1)">▶</button>
+        </div>
+        <div class="arcade-selector" style="margin-bottom: 6px; width: 250px; background: rgba(0,0,0,0.8);">
+            <button class="arrow-btn" onclick="window.changeMode(-1)">◀</button>
+            <span id="mode-display" class="selector-text">SUPERVIVENCIA</span>
+            <button class="arrow-btn" onclick="window.changeMode(1)">▶</button>
+        </div>
+        <div class="arcade-selector" style="margin-bottom: 20px; width: 250px; background: rgba(0,0,0,0.8);">
+            <button class="arrow-btn" onclick="window.changeDifficulty(-1)">◀</button>
+            <span id="difficulty-display" class="selector-text">NORMAL</span>
+            <button class="arrow-btn" onclick="window.changeDifficulty(1)">▶</button>
+        </div>
+
+        <div class="menu-buttons">
+            <button onclick="window.showScreen('game-screen')">PLAY</button>
+            <button onclick="window.showScreen('avatar-screen')">AVATAR</button>
+            <button onclick="window.showScreen('scores-screen')">RANKINGS</button>
+            <button onclick="window.showScreen('settings-screen')">SETTINGS</button>
+        </div>
+        <p class="credits">Proyecto GCWEB - Enero Junio 2026 | Rebeca, David, Cassandra</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings-screen" class="screen hidden">
+        <h2>SETTINGS</h2>
+        <div class="settings-panel">
+            <div class="setting-item">
+                <label>Volumen Música</label>
+                <input type="range" min="0" max="100" value="50">
+            </div>
+            <div class="setting-item">
+                <label>Volumen SFX</label>
+                <input type="range" min="0" max="100" value="80">
+            </div>
+            <div class="setting-item">
+                <label>Calidad Gráfica</label>
+                <div class="arcade-selector">
+                    <button class="arrow-btn" onclick="window.changeQuality(-1)">◀</button>
+                    <span id="quality-display" class="selector-text">Alta</span>
+                    <button class="arrow-btn" onclick="window.changeQuality(1)">▶</button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>Tema Visual</label>
+                <div class="arcade-selector">
+                    <button class="arrow-btn" onclick="window.changeThemeCarousel(-1)">◀</button>
+                    <span id="theme-display" class="selector-text">NEON</span>
+                    <button class="arrow-btn" onclick="window.changeThemeCarousel(1)">▶</button>
+                </div>
+            </div>
+        </div>
+        <button class="btn-back" onclick="window.showScreen('menu-screen')">VOLVER</button>
+    </section>
+
+    <!-- AVATAR -->
+    <section id="avatar-screen" class="screen hidden">
+        <h2>TU PERSONAJE</h2>
+        <div class="avatar-container">
+            <div class="avatar-card selected" onclick="window.selectAvatar(this, '#FF4500')">
+                <div class="avatar-image" style="background-color: #FF4500;"></div>
+                <p>RED</p>
+            </div>
+            <div class="avatar-card" onclick="window.selectAvatar(this, '#00F0FF')">
+                <div class="avatar-image" style="background-color: #00F0FF;"></div>
+                <p>CYAN</p>
+            </div>
+            <div class="avatar-card" onclick="window.selectAvatar(this, '#32CD32')">
+                <div class="avatar-image" style="background-color: #32CD32;"></div>
+                <p>GREEN</p>
+            </div>
+            <div class="avatar-card" onclick="window.selectAvatar(this)" data-model="duck">
+                <div class="avatar-image" style="background-image: url('./assets/icons/duck.png'); background-size: cover; background-position: center;"></div>
+                <p>PATO</p>
+            </div>
+            <div class="avatar-card" onclick="window.selectAvatar(this)" data-model="piggy">
+                <div class="avatar-image" style="background-image: url('./assets/icons/piggy.png'); background-size: cover; background-position: center;"></div>
+                <p>CERDITO</p>
+            </div>
+            <div class="avatar-card" onclick="window.selectAvatar(this)" data-model="cat">
+                <div class="avatar-image" style="background-image: url('./assets/icons/cat.png'); background-size: cover; background-position: center;"></div>
+                <p>GATO</p>
+            </div>
+        </div>
+
+        <button class="btn-back" onclick="window.showScreen('menu-screen')">VOLVER</button>
+    </section>
+
+    <!-- SCORES -->
+    <section id="scores-screen" class="screen hidden">
+        <h2>TABLA DE RANKINGS</h2>
+        <ul class="scores-list">
+            <li><span>1. BEKQUEEN</span> <span>99999</span></li>
+            <li><span>2. DIVAD2003</span> <span>85000</span></li>
+            <li><span>3. CASSIE</span> <span>42000</span></li>
+        </ul>
+        <button class="btn-back" onclick="window.showScreen('menu-screen')">VOLVER</button>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="game-screen" class="screen hidden">
+        <div id="threejs-container"></div>
+        
+        <div class="hud-top">
+            <div class="score">SCORE: <span id="score-display">0</span></div>
+            <div class="score" style="font-size:0.5rem; opacity:0.7;">👥 <span id="players-count">1</span></div>
+            <div id="health-container" style="display:none; margin-top: 10px; width: 250px; height: 20px; background: rgba(0,0,0,0.5); border: 3px solid white; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,255,255,0.3);">
+                <div id="health-bar" style="width: 100%; height: 100%; background: linear-gradient(90deg, #00bfff, #00ffff); transition: width 0.1s linear;"></div>
+            </div>
+            <button class="btn-pause" onclick="window.showScreen('pause-screen')">⏸ PAUSA</button>
+        </div>
+        
+        <div class="controls-hint">WASD: Mover | SHIFT: Correr | Multijugador: abre otra pestaña</div>
+    </section>
+
+    <!-- PAUSA -->
+    <section id="pause-screen" class="screen hidden overlay">
+        <h2>PAUSA</h2>
+        <button onclick="window.showScreen('game-screen')">RESUMIR</button>
+        <button onclick="window.returnToMenu()">SALIR AL MENÚ</button>
+    </section>
+
+    <!-- WIN -->
+    <section id="win-screen" class="screen hidden overlay">
+        <h2 class="win-title">¡GANASTE!</h2>
+        <p class="win-sub">MONEDAS RECOLECTADAS: <span id="win-coins">20</span>/20</p>
+        <button onclick="window.returnToMenu()">MENÚ PRINCIPAL</button>
+    </section>
+
+    <!-- GAME OVER -->
+    <section id="gameover-screen" class="screen hidden overlay">
+        <h2 class="gameover-title">GAME<br><span class="gameover-highlight">OVER</span></h2>
+        <p class="gameover-sub">DISTANCIA: <span id="gameover-score">0</span> filas</p>
+        <button onclick="window.returnToMenu()">MENÚ PRINCIPAL</button>
+    </section>
+
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script src="./js/main.js"></script>
+    <script type="module" src="./js/game.js"></script>
+
+</body>
+</html>
