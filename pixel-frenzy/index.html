@@ -22,6 +22,22 @@
 
     <!-- MENÚ PRINCIPAL -->
     <section id="menu-screen" class="screen active">
+        
+        <!-- Tarjeta de Identidad flotante en la esquina superior derecha -->
+        <div class="player-identity" style="position: absolute; top: 20px; right: 20px; background: rgba(10, 10, 26, 0.9); padding: 15px; border: 2px solid #ff00ff; border-radius: 8px; box-shadow: 4px 4px 0px #00f0ff; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10;">
+            <span style="font-size: 0.5rem; color: #fff; text-shadow: 1px 1px 0 #000;">PERFIL DEL JUGADOR</span>
+            
+            <!-- Campo para Invitado -->
+            <div style="display: flex; gap: 5px; width: 100%;">
+                <input type="text" id="guest-name-input" placeholder="INVITADO" style="flex-grow: 1; padding: 8px; font-family: 'Press Start 2P', cursive; font-size: 0.5rem; text-align: center; border: 2px solid white; background: #000; color: #FFD700; outline: none; text-transform: uppercase; width: 120px;">
+                <button onclick="window.updateGuestName(document.getElementById('guest-name-input').value)" style="font-size: 0.5rem; padding: 8px; background: #32CD32; border: 2px solid white; color: white; cursor: pointer; font-family: 'Press Start 2P', cursive;" title="Guardar Nombre">✔</button>
+            </div>
+            
+            <!-- Botón de Facebook -->
+            <button id="fb-login-btn" onclick="window.loginFacebook()" style="background: #1877F2; color: white; font-size: 0.5rem; width: 100%; padding: 8px; border: 2px solid white; cursor: pointer; font-family: 'Press Start 2P', cursive;">🔵 LOGIN FB</button>
+        </div>
+
+        <!-- Título y Opciones Centrales -->
         <h1 class="game-title">PIXEL <br> <span class="highlight">FRENZY</span></h1>
 
         <div class="arcade-selector" style="margin-bottom: 6px; width: 250px; background: rgba(0,0,0,0.8);">
@@ -40,10 +56,9 @@
             <button class="arrow-btn" onclick="window.changeDifficulty(1)">▶</button>
         </div>
 
+        <!-- Menú de botones limpio -->
         <div class="menu-buttons">
-            <!-- NUEVO: Botón de Login con Facebook -->
-            <button id="fb-login-btn" onclick="window.loginFacebook()" style="background: #1877F2; color: white;">🔵 LOGIN FB</button>
-            <button onclick="window.showScreen('game-screen')">PLAY</button>
+            <button onclick="window.showScreen('game-screen')" style="background: #00f0ff; color: black; border-color: #00f0ff; box-shadow: 0 0 10px #00f0ff;">PLAY</button>
             <button onclick="window.showScreen('avatar-screen')">AVATAR</button>
             <button onclick="window.showScreen('scores-screen')">RANKINGS</button>
             <button onclick="window.showScreen('settings-screen')">SETTINGS</button>
@@ -57,11 +72,11 @@
         <div class="settings-panel">
             <div class="setting-item">
                 <label>Volumen Música</label>
-                <input type="range" min="0" max="100" value="50">
+                <input type="range" id="bgm-volume" min="0" max="100" value="50" oninput="if(window.updateBGMVolume) window.updateBGMVolume(this.value)">
             </div>
             <div class="setting-item">
                 <label>Volumen SFX</label>
-                <input type="range" min="0" max="100" value="80">
+                <input type="range" id="sfx-volume" min="0" max="100" value="80" oninput="if(window.updateSFXVolume) window.updateSFXVolume(this.value)">
             </div>
             <div class="setting-item">
                 <label>Calidad Gráfica</label>
@@ -120,12 +135,14 @@
     <section id="scores-screen" class="screen hidden">
         <h2>TABLA DE RANKINGS</h2>
         
+        <!-- Botones para filtrar por modo de juego -->
         <div class="ranking-filters" style="margin-bottom: 15px; display: flex; justify-content: center; gap: 10px;">
             <button onclick="window.loadRankings('SUPERVIVENCIA')" style="font-size: 0.6rem; padding: 10px; background: #FF4500;">SUPERVIVENCIA</button>
             <button onclick="window.loadRankings('FIEBRE DE PUNTOS')" style="font-size: 0.6rem; padding: 10px; background: #FFD700; color: #000;">MONEDAS</button>
         </div>
 
         <ul class="scores-list" style="padding: 0;">
+            <!-- Se llena dinámicamente con JS -->
         </ul>
         <button class="btn-back" onclick="window.showScreen('menu-screen')">VOLVER</button>
     </section>

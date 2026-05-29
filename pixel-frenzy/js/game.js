@@ -4,7 +4,7 @@ import { audioManager } from './modules/AudioManager.js';
 import { networkManager } from './modules/Network.js';
 import { Player } from './modules/Player.js';
 import { WorldGenerator } from './modules/WorldGenerator.js';
-
+window.audioManager = audioManager;
 let scene, camera, renderer;
 let myPlayer;
 let worldGen;
@@ -262,6 +262,7 @@ window.initMultiplayerGame = function() {
     camera.position.set(0, 14, 14);
 
     renderer = new THREE.WebGLRenderer({ antialias: false });
+    window.gameRenderer = renderer;
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;

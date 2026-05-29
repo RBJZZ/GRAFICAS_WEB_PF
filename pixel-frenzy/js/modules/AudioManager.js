@@ -3,16 +3,17 @@ export class AudioManager {
         this.ctx = null;
         this.bgmAudio = null;
         this.currentBGM = null;
+        this._bgmVolume = 0.4;
+        this._sfxVolume = 1.0;
     }
 
     init() {
-        // We reuse the window.audioCtx if it was created in main.js
         if (!this.ctx) {
             if (window.audioCtx) {
                 this.ctx = window.audioCtx;
             } else {
                 this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-                window.audioCtx = this.ctx; // export for main.js if needed
+                window.audioCtx = this.ctx;
             }
         }
         if (this.ctx.state === 'suspended') {
@@ -30,7 +31,7 @@ export class AudioManager {
             osc.frequency.value = freq;
             osc.connect(gain);
             gain.connect(this.ctx.destination);
-            gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+            gain.gain.setValueAtTime(volume * this._sfxVolume, this.ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.00001, this.ctx.currentTime + duration);
             osc.start();
             osc.stop(this.ctx.currentTime + duration);
@@ -43,9 +44,9 @@ export class AudioManager {
         if (!this.bgmAudio) {
             this.bgmAudio = new Audio();
             this.bgmAudio.loop = true;
-            this.bgmAudio.volume = 0.4; // Volumen agradable de fondo
+            this.bgmAudio.volume = this._bgmVolume;
         }
-        
+
         if (this.currentBGM === url) return;
 
         this.currentBGM = url;
@@ -71,6 +72,15 @@ export class AudioManager {
         if (this.bgmAudio && this.currentBGM) {
             this.bgmAudio.play().catch(e => console.warn("Audio resume blocked", e));
         }
+    }
+
+    setBGMVolume(value) {
+        this._bgmVolume = value;
+        if (this.bgmAudio) this.bgmAudio.volume = value;
+    }
+
+    setSFXVolume(value) {
+        this._sfxVolume = value;
     }
 }
 

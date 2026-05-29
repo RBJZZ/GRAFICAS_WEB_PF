@@ -259,7 +259,6 @@ export class WorldGenerator {
             this.placeObstacles(rowGroup, rowData, 'GLACIAR', z, currentDifficulty === 'HARDCORE' ? 8 : 4);
         }
 
-        // ÍTEMS: AHORA EMITEN LUZ PROPIA AL SUELO (Iluminación Focal Dinámica)
         if (type !== 'road' && type !== 'water' && type !== 'snowball' && Math.abs(z) > 10) {
             const randomSabotage = seededRandom();
             if (randomSabotage > 0.95) { 

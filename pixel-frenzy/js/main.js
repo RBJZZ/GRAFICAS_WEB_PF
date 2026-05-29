@@ -1,12 +1,11 @@
-// Variables globales
 window.playerColor = '#FF4500'; 
 window.isGameRunning = false;
 window.playerName = localStorage.getItem('pixelFrenzyPlayerName') || 'Invitado';
 
-// --- 1. FACEBOOK OAUTH ---
+// --- FACEBOOK OAUTH ---
 window.fbAsyncInit = function() {
     FB.init({
-        appId      : '2434850203653669', // EL APP ID DE TU CAPTURA
+        appId      : '2434850203653669',
         cookie     : true,
         xfbml      : true,
         version    : 'v19.0'
@@ -53,8 +52,6 @@ window.loadRankings = async function(mode = 'SUPERVIVENCIA') {
 
         data.forEach((row, index) => {
             const suffix = mode === 'SUPERVIVENCIA' ? 'pts' : 'pts';
-            
-            // Solución Visual: Usamos Flexbox, limitamos el ancho del nombre y cortamos el texto excedente
             list.innerHTML += `
             <li style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px;">
                 <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%; text-align: left;">
@@ -88,6 +85,7 @@ window.saveScore = async function(score, mode) {
     }
 };
 
+
 window.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playSound(frequency, type, duration) {
     if(window.audioCtx.state === 'suspended') window.audioCtx.resume(); 
@@ -119,24 +117,19 @@ window.showScreen = function(screenId) {
         targetScreen.classList.remove('hidden');
         targetScreen.classList.add('active');
         
-        // ACTUALIZAR RANKINGS AL ENTRAR A LA PANTALLA
         if (screenId === 'scores-screen') {
             window.loadRankings();
         }
     }
 
-    // Iniciar o pausar el motor 3D
     if (screenId === 'game-screen') {
         window.isGameRunning = true;
         if (window.audioManager && window.audioManager.resumeBGM) window.audioManager.resumeBGM();
         if (window.initMultiplayerGame) window.initMultiplayerGame();
-    } else if (screenId === 'exercises-screen') {
-        if (window.initExercises) window.initExercises();
     } else if (screenId === 'pause-screen') {
         window.isGameRunning = false;
         if (window.audioManager && window.audioManager.pauseBGM) window.audioManager.pauseBGM();
     } else if (screenId === 'menu-screen') {
-        // Solo al volver al menú principal detener el juego y poner música de menú
         window.isGameRunning = false;
         if (window.audioManager && window.audioManager.playBGM) {
             window.audioManager.playBGM('./assets/sound/new/PixelFrenzy.ogg');
@@ -145,21 +138,46 @@ window.showScreen = function(screenId) {
         // Mostrar nombre si ya se había logueado antes
         const savedName = localStorage.getItem('pixelFrenzyPlayerName');
         const btn = document.getElementById('fb-login-btn');
-        if(savedName && btn) {
+        if(savedName && btn && savedName !== 'Invitado') {
             btn.innerText = `👤 ${savedName}`;
         }
     }
 };
 
 // Calidad
-const qualities = ['Baja', 'Media', 'Alta', 'Ultra'];
-let currentQualityIndex = 2; 
+
+const qualities = ['Baja', 'Media', 'Alta', 'Ultra'];  // ← faltaba
+let currentQualityIndex = 2;                 
+
+const qualitySettings = {
+    'Baja':  { pixelRatio: 0.5 },
+    'Media': { pixelRatio: 1.0 },
+    'Alta':  { pixelRatio: 1.5 },
+    'Ultra': { pixelRatio: window.devicePixelRatio }
+};
+
 window.changeQuality = function(direction) {
     currentQualityIndex += direction;
     if (currentQualityIndex < 0) currentQualityIndex = qualities.length - 1;
     if (currentQualityIndex >= qualities.length) currentQualityIndex = 0;
-    document.getElementById('quality-display').innerText = qualities[currentQualityIndex];
+
+    const name = qualities[currentQualityIndex];
+    document.getElementById('quality-display').innerText = name;
+
+    if (window.gameRenderer) {
+        window.gameRenderer.setPixelRatio(qualitySettings[name].pixelRatio);
+    }
     clickSound();
+}
+
+window.updateBGMVolume = function(value) {
+    if (window.audioManager && window.audioManager.bgmAudio) {
+        window.audioManager.bgmAudio.volume = value / 100;
+    }
+};
+
+window.updateSFXVolume = function(value) {
+    window._sfxVolume = value / 100;
 };
 
 // Temas
@@ -188,7 +206,11 @@ window.selectAvatar = function(cardElement, colorHex) {
     const cards = document.querySelectorAll('.avatar-card');
     cards.forEach(card => card.classList.remove('selected'));
     cardElement.classList.add('selected');
-    window.playerColor = colorHex; 
+    
+    const avatarValue = colorHex || cardElement.getAttribute('data-model');
+    window.playerColor = avatarValue; 
+    
+    localStorage.setItem('pixelFrenzyAvatar', avatarValue);
 };
 
 // Modos de juego
@@ -227,4 +249,50 @@ window.changeStage = function(direction) {
     document.getElementById('stage-display').innerText = stages[currentStageIndex].name;
     document.body.style.backgroundColor = stages[currentStageIndex].bgColor;
     clickSound();
+
+    sessionStorage.setItem('pixelFrenzyStageIndex', currentStageIndex);
 };
+
+
+window.updateGuestName = function(inputValue) {
+    if (inputValue && inputValue.trim() !== '') {
+        window.playerName = inputValue.trim();
+        localStorage.setItem('pixelFrenzyPlayerName', window.playerName);
+        console.log(`Nombre de invitado guardado: ${window.playerName}`);
+    }
+};
+
+
+window.addEventListener('DOMContentLoaded', () => {
+    // Cargar último personaje (LocalStorage)
+    const savedAvatar = localStorage.getItem('pixelFrenzyAvatar');
+    if (savedAvatar) {
+        window.playerColor = savedAvatar;
+
+        document.querySelectorAll('.avatar-card').forEach(card => {
+            const isModel = card.getAttribute('data-model') === savedAvatar;
+            const isColor = card.getAttribute('onclick') && card.getAttribute('onclick').includes(savedAvatar);
+            if (isModel || isColor) {
+                document.querySelectorAll('.avatar-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+            }
+        });
+    }
+
+
+    const savedStageIndex = sessionStorage.getItem('pixelFrenzyStageIndex');
+    if (savedStageIndex !== null) {
+        currentStageIndex = parseInt(savedStageIndex);
+        const stageDisplay = document.getElementById('stage-display');
+        if (stageDisplay) stageDisplay.innerText = stages[currentStageIndex].name;
+        document.body.style.backgroundColor = stages[currentStageIndex].bgColor;
+    }
+
+
+    const savedName = localStorage.getItem('pixelFrenzyPlayerName');
+    if (savedName) {
+        window.playerName = savedName;
+        const guestInput = document.getElementById('guest-name-input');
+        if (guestInput) guestInput.value = savedName;
+    }
+});
